@@ -19,6 +19,15 @@ const STATUS_LABELS = {
   listed: "已上架"
 };
 
+const categoryLabels = {
+  phone: "手机",
+  laptop: "笔记本",
+  camera: "相机",
+  console: "游戏机",
+  tablet: "平板",
+  headphone: "耳机"
+};
+
 const categoryFactor = {
   phone: 1,
   laptop: 1.24,
@@ -318,13 +327,32 @@ function updateListing(device, payload) {
   return device;
 }
 
-function listDevices(url, store) {
-  const status = url.searchParams.get("status") || "all";
-  const keyword = (url.searchParams.get("keyword") || "").trim().toLowerCase();
-  return store.devices
-    .filter((device) => status === "all" || device.status === status)
+function getSourceChannels(store) {
+  const channels = new Set();
+  store.devices.forEach((device) => {
+    if (device.sourceChannel) {
+      channels.add(device.sourceChannel);
+    }
+  });
+  return Array.from(channels).sort();
+}
+
+function buildFilter(url) {
+  return {
+    status: url.searchParams.get("status") || "all",
+    keyword: (url.searchParams.get("keyword") || "").trim().toLowerCase(),
+    category: (url.searchParams.get("category") || "").trim(),
+    sourceChannel: (url.searchParams.get("sourceChannel") || "").trim(),
+    startDate: (url.searchParams.get("startDate") || "").trim(),
+    endDate: (url.searchParams.get("endDate") || "").trim()
+  };
+}
+
+function applyFilters(devices, filter) {
+  return devices
+    .filter((device) => filter.status === "all" || device.status === filter.status)
     .filter((device) => {
-      if (!keyword) return true;
+      if (!filter.keyword) return true;
       return [
         device.code,
         device.category,
@@ -336,9 +364,30 @@ function listDevices(url, store) {
       ]
         .join(" ")
         .toLowerCase()
-        .includes(keyword);
+        .includes(filter.keyword);
+    })
+    .filter((device) => {
+      if (!filter.category) return true;
+      return device.category === filter.category;
+    })
+    .filter((device) => {
+      if (!filter.sourceChannel) return true;
+      return device.sourceChannel === filter.sourceChannel;
+    })
+    .filter((device) => {
+      if (!filter.startDate) return true;
+      return new Date(device.createdAt) >= new Date(filter.startDate + "T00:00:00");
+    })
+    .filter((device) => {
+      if (!filter.endDate) return true;
+      return new Date(device.createdAt) <= new Date(filter.endDate + "T23:59:59");
     })
     .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+}
+
+function listDevices(url, store) {
+  const filter = buildFilter(url);
+  return applyFilters(store.devices, filter);
 }
 
 function dashboard(store) {
@@ -397,6 +446,43 @@ async function handleApi(req, res, url) {
       return;
     }
 
+    if (req.method === "GET" && url.pathname === "/api/source-channels") {
+      sendJson(res, 200, getSourceChannels(store));
+      return;
+    }
+
+    if (req.method === "GET" && url.pathname === "/api/devices/export") {
+      const filter = buildFilter(url);
+      const devices = applyFilters(store.devices, filter);
+      const exportData = devices.map((device) => ({
+        设备编号: device.code,
+        品类: categoryLabels[device.category] || device.category,
+        品牌型号: `${device.brand} ${device.model}`,
+        状态: STATUS_LABELS[device.status] || device.status,
+        报价: device.inspection ? `￥${device.inspection.quotePrice.toLocaleString("zh-CN")}` : "-",
+        登记时间: new Date(device.createdAt).toLocaleString("zh-CN")
+      }));
+
+      const csvContent = [
+        Object.keys(exportData[0] || {}).join(","),
+        ...exportData.map((row) =>
+          Object.values(row)
+            .map((value) => `"${String(value).replace(/"/g, '""')}"`)
+            .join(",")
+        )
+      ].join("\n");
+
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const encodedFilename = encodeURIComponent(`设备列表_${dateStr}.csv`);
+      res.writeHead(200, {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${encodedFilename}"; filename*=UTF-8''${encodedFilename}`,
+        "Cache-Control": "no-store"
+      });
+      res.end("\uFEFF" + csvContent);
+      return;
+    }
+
     if (req.method === "POST" && url.pathname === "/api/devices") {
       const payload = await readJson(req);
       const device = createDevice(payload, store);
@@ -406,7 +492,7 @@ async function handleApi(req, res, url) {
       return;
     }
 
-    if (parts[0] === "api" && parts[1] === "devices" && parts[2]) {
+    if (parts[0] === "api" && parts[1] === "devices" && parts[2] && parts[2] !== "export") {
       const device = findDevice(store, parts[2]);
       if (!device) {
         sendError(res, 404, "设备不存在");

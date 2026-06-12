@@ -16,9 +16,9 @@
         "数据线"
       ],
       "issueDescription": "屏幕轻微划痕，电池健康 86%",
-      "status": "recycled",
+      "status": "rejected",
       "createdAt": "2026-06-10T10:36:15.628Z",
-      "updatedAt": "2026-06-10T11:56:38.016Z",
+      "updatedAt": "2026-06-12T03:37:40.146Z",
       "inspection": {
         "screenCondition": "visible",
         "batteryCondition": "service",
@@ -39,10 +39,10 @@
         "inspectedAt": "2026-06-10T10:36:15.628Z"
       },
       "decision": {
-        "decision": "accept",
-        "finalPrice": 2750,
-        "note": "",
-        "decidedAt": "2026-06-10T11:56:38.016Z"
+        "decision": "reject",
+        "finalPrice": 0,
+        "note": "price too low",
+        "decidedAt": "2026-06-12T03:37:40.146Z"
       },
       "inventory": null
     },
@@ -53,15 +53,15 @@
       "brand": "ThinkPad",
       "model": "X1 Carbon Gen 10",
       "serialNumber": "SN-TEST-183826",
-      "sourceChannel": "??????",
-      "ownerName": "????",
+      "sourceChannel": "线上闲鱼",
+      "ownerName": "李女士",
       "ownerPhone": "13900002222",
       "expectedPrice": 4200,
       "accessories": [
-        "?????",
-        "???"
+        "原装电源",
+        "电脑包"
       ],
-      "issueDescription": "??????,????????",
+      "issueDescription": "外观轻微磨损，运行正常",
       "status": "listed",
       "createdAt": "2026-06-10T10:38:26.695Z",
       "updatedAt": "2026-06-10T10:38:26.774Z",
@@ -73,24 +73,24 @@
         "hasRepairLock": false,
         "missingAccessories": 0,
         "repairCost": 260,
-        "notes": "?????,??????,?????",
+        "notes": "键盘完好，接口正常，电池需更换",
         "score": 86,
         "grade": "B",
         "quotePrice": 4220,
         "riskFlags": [],
-        "inspector": "??? B",
+        "inspector": "质检员 B",
         "inspectedAt": "2026-06-10T10:38:26.772Z"
       },
       "decision": {
         "decision": "accept",
         "finalPrice": 4220,
-        "note": "????????",
+        "note": "客户接受报价",
         "decidedAt": "2026-06-10T10:38:26.773Z"
       },
       "inventory": {
         "refurbishCost": 180,
         "targetPrice": 5200,
-        "channel": "??????",
+        "channel": "线上二手平台",
         "inventoryStatus": "listed",
         "listedAt": "2026-06-10T10:38:26.774Z"
       }

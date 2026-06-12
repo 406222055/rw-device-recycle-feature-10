@@ -105,7 +105,39 @@
           <section class="list-panel">
             <div class="panel-title">
               <h3>设备队列</h3>
-              <span id="listCount">0 台</span>
+              <div class="panel-actions">
+                <span id="listCount">0 台</span>
+                <button id="exportBtn" class="plain-btn">导出</button>
+              </div>
+            </div>
+            <div class="filter-bar">
+              <label class="filter-item">
+                <span>品类</span>
+                <select id="categoryFilter">
+                  <option value="">全部</option>
+                  <option value="phone">手机</option>
+                  <option value="laptop">笔记本</option>
+                  <option value="camera">相机</option>
+                  <option value="console">游戏机</option>
+                  <option value="tablet">平板</option>
+                  <option value="headphone">耳机</option>
+                </select>
+              </label>
+              <label class="filter-item">
+                <span>来源渠道</span>
+                <select id="sourceChannelFilter">
+                  <option value="">全部</option>
+                </select>
+              </label>
+              <label class="filter-item">
+                <span>开始日期</span>
+                <input type="date" id="startDateFilter" />
+              </label>
+              <label class="filter-item">
+                <span>结束日期</span>
+                <input type="date" id="endDateFilter" />
+              </label>
+              <button id="resetFilterBtn" class="plain-btn">重置</button>
             </div>
             <div class="device-list" id="deviceList"></div>
           </section>

@@ -297,8 +297,50 @@ textarea:focus {
   font-size: 18px;
 }
 
-.panel-title span {
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-actions span {
   color: var(--muted);
+  font-size: 13px;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  background: #fafbfc;
+}
+
+.filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 120px;
+}
+
+.filter-item span {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.filter-item select,
+.filter-item input {
+  min-height: 34px;
+  font-size: 13px;
+  padding: 6px 10px;
+}
+
+.filter-bar .plain-btn {
+  min-height: 34px;
+  padding: 0 14px;
   font-size: 13px;
 }
 
@@ -520,6 +562,15 @@ textarea:focus {
   .device-list {
     max-height: 460px;
   }
+
+  .filter-bar {
+    padding: 12px;
+  }
+
+  .filter-item {
+    flex: 1 1 calc(50% - 6px);
+    min-width: 0;
+  }
 }
 
 @media (max-width: 720px) {
@@ -540,5 +591,13 @@ textarea:focus {
   .quote-box,
   .two-cols {
     grid-template-columns: 1fr;
+  }
+
+  .filter-item {
+    flex: 1 1 100%;
+  }
+
+  .filter-bar .plain-btn {
+    width: 100%;
   }
 }

@@ -1,6 +1,10 @@
 const state = {
   status: "all",
   keyword: "",
+  category: "",
+  sourceChannel: "",
+  startDate: "",
+  endDate: "",
   devices: [],
   selectedId: null
 };
@@ -47,7 +51,13 @@ const els = {
   statusTabs: document.querySelector("#statusTabs"),
   keywordInput: document.querySelector("#keywordInput"),
   refreshBtn: document.querySelector("#refreshBtn"),
-  toast: document.querySelector("#toast")
+  toast: document.querySelector("#toast"),
+  categoryFilter: document.querySelector("#categoryFilter"),
+  sourceChannelFilter: document.querySelector("#sourceChannelFilter"),
+  startDateFilter: document.querySelector("#startDateFilter"),
+  endDateFilter: document.querySelector("#endDateFilter"),
+  resetFilterBtn: document.querySelector("#resetFilterBtn"),
+  exportBtn: document.querySelector("#exportBtn")
 };
 
 function money(value) {
@@ -353,10 +363,36 @@ function renderListingArea(device) {
   `;
 }
 
-async function load() {
+function buildFilterParams() {
   const params = new URLSearchParams();
   params.set("status", state.status);
   if (state.keyword) params.set("keyword", state.keyword);
+  if (state.category) params.set("category", state.category);
+  if (state.sourceChannel) params.set("sourceChannel", state.sourceChannel);
+  if (state.startDate) params.set("startDate", state.startDate);
+  if (state.endDate) params.set("endDate", state.endDate);
+  return params;
+}
+
+async function loadSourceChannels() {
+  try {
+    const channels = await api("/api/source-channels");
+    const currentValue = els.sourceChannelFilter.value;
+    els.sourceChannelFilter.innerHTML = '<option value="">全部</option>';
+    channels.forEach((channel) => {
+      const option = document.createElement("option");
+      option.value = channel;
+      option.textContent = channel;
+      els.sourceChannelFilter.appendChild(option);
+    });
+    els.sourceChannelFilter.value = currentValue;
+  } catch (error) {
+    console.error("加载来源渠道失败:", error);
+  }
+}
+
+async function load() {
+  const params = buildFilterParams();
 
   const [dashboard, devices] = await Promise.all([
     api("/api/dashboard"),
@@ -475,6 +511,56 @@ els.keywordInput.addEventListener("input", (event) => {
   }, 250);
 });
 
+function setupFilterListener(element, filterKey, debounce = 0) {
+  const handler = (event) => {
+    const value = event.target.value;
+    state[filterKey] = value;
+    if (debounce > 0) {
+      window.clearTimeout(element.timer);
+      element.timer = window.setTimeout(() => {
+        state.selectedId = null;
+        load().catch((error) => showToast(error.message));
+      }, debounce);
+    } else {
+      state.selectedId = null;
+      load().catch((error) => showToast(error.message));
+    }
+  };
+  element.addEventListener("change", handler);
+  if (element.type === "date") {
+    element.addEventListener("input", handler);
+  }
+}
+
+setupFilterListener(els.categoryFilter, "category");
+setupFilterListener(els.sourceChannelFilter, "sourceChannel");
+setupFilterListener(els.startDateFilter, "startDate", 300);
+setupFilterListener(els.endDateFilter, "endDate", 300);
+
+els.resetFilterBtn.addEventListener("click", () => {
+  state.category = "";
+  state.sourceChannel = "";
+  state.startDate = "";
+  state.endDate = "";
+  els.categoryFilter.value = "";
+  els.sourceChannelFilter.value = "";
+  els.startDateFilter.value = "";
+  els.endDateFilter.value = "";
+  state.selectedId = null;
+  load().catch((error) => showToast(error.message));
+});
+
+els.exportBtn.addEventListener("click", async () => {
+  try {
+    const params = buildFilterParams();
+    const url = `/api/devices/export?${params.toString()}`;
+    window.location.href = url;
+    showToast(`正在导出 ${state.devices.length} 条数据...`);
+  } catch (error) {
+    showToast(error.message);
+  }
+});
+
 els.todayText.textContent = new Date().toLocaleDateString("zh-CN", {
   year: "numeric",
   month: "long",
@@ -482,4 +568,5 @@ els.todayText.textContent = new Date().toLocaleDateString("zh-CN", {
   weekday: "long"
 });
 
+loadSourceChannels().catch(console.error);
 load().catch((error) => showToast(error.message));
